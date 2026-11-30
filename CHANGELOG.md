@@ -12,12 +12,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
 
 - Corrigidos os workflows CI: lint válido, verificação de features sem
   erro de opção e veraPDF volta a executar o spike Krilla através do seu
-  manifest independente. A validação PDF/A-4f permanece ativa.
+  manifest independente. A validação PDF/A-4f permanece ativa; os avisos
+  do Clippy também foram resolvidos.
 
 ### Security
 
-- `uuid` fica limitado à série compatível com Rust 1.88 e os avisos do Clippy
-  foram resolvidos.
+- `uuid` fica limitado à série compatível com Rust 1.88.
 - A feature opcional `system-fonts` foi removida, juntamente com `fontdb`,
   eliminando a última dependência transitiva de `ttf-parser`.
 - Migração do shaping para `harfrust` e das métricas/fontes para `skrifa`,
@@ -43,8 +43,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
   não usa `extract()`. `ZipFile::name()` passou a devolver `Result`;
   entradas com nome ilegível são ignoradas, tal como já acontecia às
   entradas que não se conseguem abrir.
-- Sem alterações à API pública nem ao comportamento do renderer.
-
 ### Decisão
 
 - **Exclusões do `cargo audit` em `.cargo/audit.toml`** (decisão do

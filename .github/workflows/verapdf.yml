@@ -129,7 +129,7 @@ jobs:
       # O spike é um workspace Cargo independente: mantém a validação PDF/A-4f
       # sem introduzir krilla e as suas dependências no workspace publicado.
       - name: Generate PDF/A-4f via krilla  [ADR-005 spike]
-        run: cargo run --manifest-path tools/spike-krilla/Cargo.toml
+        run: cargo run --locked --manifest-path tools/spike-krilla/Cargo.toml
 
       - name: Validate PDF/A-4f (krilla spike)  [ADR-005]
         run: |
