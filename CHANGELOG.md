@@ -10,6 +10,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
 
 ### Added
 
+- Convenção de proveniência de IA normalizada (autoria Git exclusivamente
+  humana; campos `AI assistance:`, `Human decision:`, `AI contribution:` e
+  `Human review:`) passa a vigorar em `main`, com `AGENTS.md`, `AI_USAGE.md`,
+  `docs/ai-provenance.md`, `docs/git-history-normalization.md` e o mapa de
+  SHA `docs/history-commit-map.tsv`. Decisão do responsável: `main` mantém o
+  histórico original; o histórico normalizado fica na tag
+  `archive/historia-normalizada-2026-09-20`.
+
 - `scripts/bash/ci-local.sh` e `scripts/powershell/ci-local.ps1` reproduzem
   localmente as validações dos workflows CI e veraPDF antes do push,
   incluindo a verificação de que as referências das actions existem e de

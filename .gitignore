@@ -2,6 +2,9 @@
 /tools/spike-krilla/target/
 /dist
 
+# Rascunhos locais (textos de PR, revisões) — não versionados.
+/.tmp/
+
 # Configuração local de ferramentas de agente
 /.claude
 /.codex
