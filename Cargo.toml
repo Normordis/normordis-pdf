@@ -25,7 +25,7 @@ authors = ["Carlos Canuto Costa"]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-uuid = { version = "1", features = ["v4", "fast-rng", "serde"] }
+uuid = { version = ">=1.26, <1.27", features = ["v4", "fast-rng", "serde"] }
 time = { version = "0.3", features = ["formatting", "local-offset"] }
 tempfile = "3"
 sha2 = "0.10"

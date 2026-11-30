@@ -1849,10 +1849,10 @@ pub fn subset_font(font_bytes: &[u8], used_glyphs: &std::collections::HashSet<u1
 /// CFF outlines are ~30 % smaller than TrueType outlines.  For TTF-only fonts
 /// (no `CFF ` table) the original bytes are returned unchanged.
 pub fn to_cff_if_possible(font_bytes: &[u8]) -> Vec<u8> {
-    if let Ok(font) = RawFontRef::new(font_bytes) {
-        if let Some(cff_data) = font.table_data(skrifa::raw::types::Tag::new(b"CFF ")) {
-            return cff_data.as_bytes().to_vec();
-        }
+    if let Ok(font) = RawFontRef::new(font_bytes)
+        && let Some(cff_data) = font.table_data(skrifa::raw::types::Tag::new(b"CFF "))
+    {
+        return cff_data.as_bytes().to_vec();
     }
     font_bytes.to_vec()
 }

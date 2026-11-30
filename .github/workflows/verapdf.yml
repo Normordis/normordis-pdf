@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.100.1
 
       - name: Cache cargo registry
         uses: actions/cache@v5
@@ -126,13 +126,10 @@ jobs:
             --ua-only
 
       # ── Spike ADR-005 (docs/architecture/DECISIONS.md) ────────────────
-      # Existe só na branch spike/krilla. Mede a pergunta 1 do plano em
-      # docs/architecture/spike-krilla-plano.md: um PDF/A-4f gerado com
-      # krilla passa veraPDF? Não faz parte da API pública nem do CI de
-      # main — remover estes dois passos (e tools/spike-krilla) se o
-      # spike terminar em rejeição.
+      # O spike é um workspace Cargo independente: mantém a validação PDF/A-4f
+      # sem introduzir krilla e as suas dependências no workspace publicado.
       - name: Generate PDF/A-4f via krilla  [ADR-005 spike]
-        run: cargo run --package spike-krilla
+        run: cargo run --manifest-path tools/spike-krilla/Cargo.toml
 
       - name: Validate PDF/A-4f (krilla spike)  [ADR-005]
         run: |

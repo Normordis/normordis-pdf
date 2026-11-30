@@ -8,8 +8,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
 
 ## [Unreleased]
 
+### Fixed
+
+- Corrigidos os workflows CI: lint válido, verificação de features sem
+  erro de opção e veraPDF volta a executar o spike Krilla através do seu
+  manifest independente. A validação PDF/A-4f permanece ativa.
+
 ### Security
 
+- `uuid` fica limitado à série compatível com Rust 1.88 e os avisos do Clippy
+  foram resolvidos.
 - A feature opcional `system-fonts` foi removida, juntamente com `fontdb`,
   eliminando a última dependência transitiva de `ttf-parser`.
 - Migração do shaping para `harfrust` e das métricas/fontes para `skrifa`,
