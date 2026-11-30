@@ -1,0 +1,12 @@
+# Exclusoes do cargo-audit para normordis-pdf.
+#
+# Decisao do responsavel (2026-10-30): aceitar os avisos de crates sem
+# manutencao abaixo ate serem encontradas alternativas. Proposta do agente,
+# aceite pelo responsavel. Rever quando houver substituto ou quando algum
+# destes avisos passar a vulnerabilidade.
+#
+# Apenas avisos "unmaintained"; vulnerabilidades nao sao excluidas aqui.
+
+[advisories]
+ignore = [
+]

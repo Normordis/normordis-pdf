@@ -47,7 +47,9 @@ impl DotxExtractor {
                 Ok(e) => e,
                 Err(_) => continue,
             };
-            let name = entry.name().to_string();
+            let Ok(name) = entry.name().map(|n| n.into_owned()) else {
+                continue;
+            };
             if !name.starts_with("word/media/") {
                 continue;
             }

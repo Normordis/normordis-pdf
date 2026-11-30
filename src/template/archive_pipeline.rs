@@ -88,7 +88,7 @@ pub fn compile_ndt(ndt: &str, data: &NdtData, options: CompileOptions) -> Result
         }
     }
 
-    let now = chrono::Utc::now().to_rfc3339();
+    let now = time::OffsetDateTime::now_utc().to_string();
 
     let meta_title = doc.titulo.clone().unwrap_or_default();
     let meta = ArchiveMeta {

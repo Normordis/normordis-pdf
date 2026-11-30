@@ -6,6 +6,46 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
 
 ---
 
+## [Unreleased]
+
+### Security
+
+- A feature opcional `system-fonts` foi removida, juntamente com `fontdb`,
+  eliminando a última dependência transitiva de `ttf-parser`.
+- Migração do shaping para `harfrust` e das métricas/fontes para `skrifa`,
+  removendo `rustybuzz` e `ttf-parser` e as respetivas exclusões
+  RUSTSEC-2026-0206 e RUSTSEC-2026-0192.
+- A feature opcional `hyphenation` foi removida por não existir substituto
+  mantido sem `bincode`; RUSTSEC-2025-0141 deixou de estar excluído.
+- A dependência `image` passou a desativar features por omissão e a
+  carregar apenas PNG/JPEG, removendo `paste` e os caminhos não usados
+  `exr/pulp` e `ravif/rav1e`; RUSTSEC-2024-0436 deixou de estar excluído.
+- `chrono` 0.4.45 foi substituído por `time` 0.3 em código direto e
+  `lopdf` passou a usar a sua feature `time`, eliminando o aviso
+  RUSTSEC-2026-0543 de crate sem manutenção.
+- `url` 2.5.8 → 2.5.9, corrigindo RUSTSEC-2026-0592 (*stack overflow*
+  em `Url::origin()` para URLs `blob:` profundamente encadeadas).
+- `lopdf` 0.39 → 0.45 (dev-dependency do crate e dependência de
+  `tools/ndt-tools`): corrige RUSTSEC-2026-0187, *stack overflow* ao
+  carregar PDFs com objetos profundamente aninhados. Afetava
+  `ndt-tools pdf-inspect` com PDFs de origem externa; sem alterações de
+  código.
+- `zip` 2 → 9 em `tools/dotx2ndt`: elimina RUSTSEC-2026-0367, -0368 e
+  -0369. Não eram exploráveis — o extrator só lê entradas para memória e
+  não usa `extract()`. `ZipFile::name()` passou a devolver `Result`;
+  entradas com nome ilegível são ignoradas, tal como já acontecia às
+  entradas que não se conseguem abrir.
+- Sem alterações à API pública nem ao comportamento do renderer.
+
+### Decisão
+
+- **Exclusões do `cargo audit` em `.cargo/audit.toml`** (decisão do
+  responsável, 2026-10-30, sobre proposta do agente): aceitar os avisos
+  *unmaintained* de `bincode`, `paste`, `rustybuzz` e `ttf-parser` até
+  serem encontradas alternativas. Só cobre avisos de manutenção, não
+  vulnerabilidades. Alternativa apresentada e não escolhida: manter os
+  avisos visíveis em cada execução.
+
 ## [3.0.1] — 2026-09-08
 
 Release essencialmente de documentação e metadados, motivada por uma

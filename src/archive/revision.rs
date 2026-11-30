@@ -40,7 +40,7 @@ impl ArchiveRevision {
             .map_err(|e| NormordisPdfError::SerdeError(e.to_string()))?;
         let integrity = ArchiveIntegrity::compute(&new_content, &original.styles, &meta_val)?;
 
-        let now = chrono::Utc::now().to_rfc3339();
+        let now = time::OffsetDateTime::now_utc().to_string();
         let doc_id = document_id
             .unwrap_or_else(|| format!("{}-rev{}", original.audit.document_id, revision_seq));
 

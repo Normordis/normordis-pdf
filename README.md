@@ -143,7 +143,7 @@ Estilos nomeados com herança (`DocumentStyle`, `NamedStyle`), tabulações com 
 
 ### Fontes
 
-Quatro famílias embutidas em tempo de compilação — Liberation Sans, Liberation Serif, Liberation Mono e Libertinus Serif — com métricas reais de glifos (rustybuzz + ttf-parser) e *subsetting* na saída. Nenhuma fonte de sistema é necessária. Nomes comuns do Word (`Arial`, `Calibri`, `Times New Roman`, `Cambria`, `Consolas`, …) resolvem para o equivalente Liberation.
+Quatro famílias embutidas em tempo de compilação — Liberation Sans, Liberation Serif, Liberation Mono e Libertinus Serif — com métricas reais de glifos (HarfRust + Skrifa) e *subsetting* na saída. Nenhuma fonte de sistema é necessária. Nomes comuns do Word (`Arial`, `Calibri`, `Times New Roman`, `Cambria`, `Consolas`, …) resolvem para o equivalente Liberation.
 
 ```rust
 let pdf = DocumentBuilder::new("Doc")
@@ -153,14 +153,12 @@ let pdf = DocumentBuilder::new("Doc")
     .render_to_bytes()?;
 ```
 
-`font_from_file`, `fonts_from_dir`, `default_font`, `FontFallbackChain` e, com a feature `system-fonts`, `fonts_from_system`.
+`font_from_file`, `fonts_from_dir`, `default_font` e `FontFallbackChain`.
 
 ### Features Cargo
 
 | Feature | Efeito |
 |---|---|
-| `system-fonts` | `fonts_from_system()` via `fontdb` |
-| `hyphenation` | hifenização (dicionários embutidos) no quebrador de linha |
 | `optimal_wrap` | quebra de linha Knuth–Plass por parágrafo (`LineBreakingMode`) |
 | `tsa` | carimbo temporal RFC 3161 (`request_timestamp`, `timestamp_pkcs7`) — requer rede |
 | `ffi` | ABI C (`generate_pdf_from_json`, `generate_pdf_from_ndt`, `free_pdf_result`) para uso a partir de outras linguagens; a crate compila também como `cdylib` |
@@ -326,7 +324,7 @@ Named styles with inheritance (`DocumentStyle`, `NamedStyle`), tab stops with le
 
 ### Fonts
 
-Four families are embedded at compile time — Liberation Sans, Liberation Serif, Liberation Mono and Libertinus Serif — with real glyph metrics (rustybuzz + ttf-parser) and output subsetting. No system fonts are required. Common Word font names (`Arial`, `Calibri`, `Times New Roman`, `Cambria`, `Consolas`, …) resolve to their Liberation equivalents.
+Four families are embedded at compile time — Liberation Sans, Liberation Serif, Liberation Mono and Libertinus Serif — with real glyph metrics (HarfRust + Skrifa) and output subsetting. No system fonts are required. Common Word font names (`Arial`, `Calibri`, `Times New Roman`, `Cambria`, `Consolas`, …) resolve to their Liberation equivalents.
 
 ```rust
 let pdf = DocumentBuilder::new("Doc")
@@ -336,14 +334,12 @@ let pdf = DocumentBuilder::new("Doc")
     .render_to_bytes()?;
 ```
 
-Also `font_from_file`, `fonts_from_dir`, `default_font`, `FontFallbackChain` and, with the `system-fonts` feature, `fonts_from_system`.
+Also `font_from_file`, `fonts_from_dir`, `default_font`, and `FontFallbackChain`.
 
 ### Cargo features
 
 | Feature | Effect |
 |---|---|
-| `system-fonts` | `fonts_from_system()` via `fontdb` |
-| `hyphenation` | hyphenation (embedded dictionaries) in the line breaker |
 | `optimal_wrap` | per-paragraph Knuth–Plass line breaking (`LineBreakingMode`) |
 | `tsa` | RFC 3161 timestamps (`request_timestamp`, `timestamp_pkcs7`) — needs network |
 | `ffi` | C ABI (`generate_pdf_from_json`, `generate_pdf_from_ndt`, `free_pdf_result`) for use from other languages; the crate also builds as `cdylib` |
@@ -363,7 +359,7 @@ cargo run --example <name> -p normordis-pdf
 | `05_fidelity` | sectioned header/footer, watermark, runtime fields |
 | `06_advanced_layout` | indentation, `col_span`, multi-page tables |
 | `07_named_styles` | named styles with inheritance |
-| `08_portuguese_spacing` | Portuguese hyphenation and line breaking |
+| `08_portuguese_spacing` | Portuguese spacing and line breaking |
 | `09_typography` | decorations, tab stops, borders |
 | `10_advanced_elements` | forms, footnotes, table of contents |
 | `11_size_benchmark` | large-document size benchmark |

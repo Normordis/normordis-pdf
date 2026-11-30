@@ -7,6 +7,7 @@ use normordis_pdf::{
     Section, SecurityClassification, SignatureOptions, TraceabilityMetadata, VERSION, Watermark,
     backend::pdf_writer_backend::{generate_to_unicode_cmap, subset_font, to_cff_if_possible},
 };
+use skrifa::MetadataProvider;
 use std::collections::HashSet;
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -147,19 +148,18 @@ fn v200_11_subset_font_output_is_valid_ttf() {
     used.insert(0);
     used.insert(36); // 'A' in most fonts
     let subsetted = subset_font(&font_bytes, &used);
-    // ttf-parser must accept the output
-    ttf_parser::Face::parse(&subsetted, 0).expect("subsetted font must be parseable");
+    skrifa::FontRef::new(&subsetted).expect("subsetted font must be parseable");
 }
 
 #[test]
 fn v200_12_generate_cmap_nonempty_for_latin_glyphs() {
     let font_bytes = embedded_font_bytes();
-    let face = ttf_parser::Face::parse(&font_bytes, 0).unwrap();
+    let face = skrifa::FontRef::new(&font_bytes).unwrap();
     // Collect actual glyph IDs for a–z
     let mut used: HashSet<u16> = HashSet::new();
     for ch in 'a'..='z' {
-        if let Some(gid) = face.glyph_index(ch) {
-            used.insert(gid.0);
+        if let Some(gid) = face.charmap().map(ch) {
+            used.insert(gid.to_u32() as u16);
         }
     }
     let cmap = generate_to_unicode_cmap(&font_bytes, &used);
@@ -169,11 +169,11 @@ fn v200_12_generate_cmap_nonempty_for_latin_glyphs() {
 #[test]
 fn v200_13_generate_cmap_starts_with_cidsinit() {
     let font_bytes = embedded_font_bytes();
-    let face = ttf_parser::Face::parse(&font_bytes, 0).unwrap();
+    let face = skrifa::FontRef::new(&font_bytes).unwrap();
     let mut used: HashSet<u16> = HashSet::new();
     for ch in 'A'..='Z' {
-        if let Some(gid) = face.glyph_index(ch) {
-            used.insert(gid.0);
+        if let Some(gid) = face.charmap().map(ch) {
+            used.insert(gid.to_u32() as u16);
         }
     }
     let cmap = generate_to_unicode_cmap(&font_bytes, &used);
@@ -187,11 +187,11 @@ fn v200_13_generate_cmap_starts_with_cidsinit() {
 #[test]
 fn v200_14_generate_cmap_contains_bfchar() {
     let font_bytes = embedded_font_bytes();
-    let face = ttf_parser::Face::parse(&font_bytes, 0).unwrap();
+    let face = skrifa::FontRef::new(&font_bytes).unwrap();
     let mut used: HashSet<u16> = HashSet::new();
     for ch in ['A', 'B', 'C', 'a', 'b', 'c'] {
-        if let Some(gid) = face.glyph_index(ch) {
-            used.insert(gid.0);
+        if let Some(gid) = face.charmap().map(ch) {
+            used.insert(gid.to_u32() as u16);
         }
     }
     let cmap = generate_to_unicode_cmap(&font_bytes, &used);

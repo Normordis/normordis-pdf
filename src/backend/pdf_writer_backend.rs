@@ -10,8 +10,12 @@ use pdf_writer::{
 
 // sRGB IEC61966-2.1 v2 ICC profile (HP/Microsoft, 3144 bytes).
 const SRGB_V2_ICC: &[u8] = include_bytes!("srgb_v2.icc");
+use skrifa::{
+    GlyphId, MetadataProvider,
+    instance::{LocationRef, Size},
+    raw::{FontRef as RawFontRef, TableProvider},
+};
 use subsetter::GlyphRemapper;
-use ttf_parser::{Face, GlyphId};
 
 use super::{FontRef, PdfBackend};
 use crate::{NormordisPdfError, fonts::ShapedGlyph, styles::RgbColor};
@@ -352,19 +356,14 @@ impl PdfWriterBackend {
         let font_idx = self.fonts.len() as u32;
         let font_name = format!("F{font_idx}");
 
-        let face = Face::parse(bytes, 0)
-            .map_err(|e| NormordisPdfError::FontLoadError(format!("ttf-parser: {e}")))?;
-
-        let ascent = face.ascender() as f32;
-        let descent = face.descender() as f32;
-        let cap_height = face.capital_height().unwrap_or(face.ascender()) as f32;
-        let bb = face.global_bounding_box();
-        let bbox = Rect::new(
-            bb.x_min as f32,
-            bb.y_min as f32,
-            bb.x_max as f32,
-            bb.y_max as f32,
-        );
+        let face = skrifa::FontRef::new(bytes)
+            .map_err(|e| NormordisPdfError::FontLoadError(format!("skrifa: {e}")))?;
+        let metrics = face.metrics(Size::unscaled(), LocationRef::default());
+        let ascent = metrics.ascent;
+        let descent = metrics.descent;
+        let cap_height = metrics.cap_height.unwrap_or(metrics.ascent);
+        let bb = metrics.bounds.unwrap_or_default();
+        let bbox = Rect::new(bb.x_min, bb.y_min, bb.x_max, bb.y_max);
 
         let stream_ref = self.alloc.bump();
         let desc_ref = self.alloc.bump();
@@ -396,8 +395,8 @@ impl PdfWriterBackend {
     /// subsetting.
     fn text_to_gid_bytes(&mut self, font_ref: FontRef, text: &str) -> Vec<u8> {
         let bytes = &self.fonts[font_ref.0 as usize].bytes;
-        let face = match Face::parse(bytes, 0) {
-            Ok(f) => f,
+        let face = match skrifa::FontRef::new(bytes) {
+            Ok(font) => font,
             Err(_) => {
                 let mut out = Vec::with_capacity(text.len() * 2);
                 for ch in text.chars() {
@@ -412,7 +411,11 @@ impl PdfWriterBackend {
         let used = self.used_glyphs.entry(font_ref.0).or_default();
         let mut out = Vec::with_capacity(text.len() * 2);
         for ch in text.chars() {
-            let gid = face.glyph_index(ch).map(|g| g.0).unwrap_or(0);
+            let gid = face
+                .charmap()
+                .map(ch)
+                .map(|g| g.to_u32() as u16)
+                .unwrap_or(0);
             used.insert(gid);
             out.push((gid >> 8) as u8);
             out.push((gid & 0xFF) as u8);
@@ -570,15 +573,18 @@ impl PdfWriterBackend {
 
     /// Compute per-CID advance widths (in 1/1000 em units) for the `/W` array.
     fn compute_cid_widths(font_bytes: &[u8], used: &HashSet<u16>) -> Vec<(u16, f32)> {
-        let face = match Face::parse(font_bytes, 0) {
-            Ok(f) => f,
+        let font = match skrifa::FontRef::new(font_bytes) {
+            Ok(font) => font,
             Err(_) => return vec![],
         };
-        let upem = face.units_per_em() as f32;
+        let upem = font.head().map(|h| h.units_per_em()).unwrap_or(1000) as f32;
+        let glyph_metrics = font.glyph_metrics(Size::unscaled(), LocationRef::default());
         let mut ws: Vec<(u16, f32)> = used
             .iter()
             .map(|&gid| {
-                let adv = face.glyph_hor_advance(GlyphId(gid)).unwrap_or(upem as u16) as f32;
+                let adv = glyph_metrics
+                    .advance_width(GlyphId::new(gid as u32))
+                    .unwrap_or(upem);
                 (gid, adv / upem * 1000.0)
             })
             .collect();
@@ -1843,13 +1849,10 @@ pub fn subset_font(font_bytes: &[u8], used_glyphs: &std::collections::HashSet<u1
 /// CFF outlines are ~30 % smaller than TrueType outlines.  For TTF-only fonts
 /// (no `CFF ` table) the original bytes are returned unchanged.
 pub fn to_cff_if_possible(font_bytes: &[u8]) -> Vec<u8> {
-    let face = match Face::parse(font_bytes, 0) {
-        Ok(f) => f,
-        Err(_) => return font_bytes.to_vec(),
-    };
-    // Tag "CFF " — note trailing space
-    if let Some(cff_data) = face.raw_face().table(ttf_parser::Tag::from_bytes(b"CFF ")) {
-        return cff_data.to_vec();
+    if let Ok(font) = RawFontRef::new(font_bytes) {
+        if let Some(cff_data) = font.table_data(skrifa::raw::types::Tag::new(b"CFF ")) {
+            return cff_data.as_bytes().to_vec();
+        }
     }
     font_bytes.to_vec()
 }
@@ -1869,7 +1872,7 @@ pub fn generate_to_unicode_cmap(
         return IDENTITY_TOUNICODE.to_vec();
     }
 
-    let face = match Face::parse(font_bytes, 0) {
+    let face = match skrifa::FontRef::new(font_bytes) {
         Ok(f) => f,
         Err(_) => return IDENTITY_TOUNICODE.to_vec(),
     };
@@ -1889,9 +1892,9 @@ pub fn generate_to_unicode_cmap(
     for &(lo, hi) in scan_ranges {
         for cp in lo..=hi {
             if let Some(c) = char::from_u32(cp)
-                && let Some(gid) = face.glyph_index(c)
+                && let Some(gid) = face.charmap().map(c)
             {
-                reverse.entry(gid.0).or_insert(c);
+                reverse.entry(gid.to_u32() as u16).or_insert(c);
             }
         }
     }

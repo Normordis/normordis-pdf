@@ -1,4 +1,4 @@
-// Tests for normordis-pdf v1.4.0 — rustybuzz shaping, Knuth-Plass, TextDecoration,
+// Tests for normordis-pdf v1.4.0 — HarfRust shaping, Knuth-Plass, TextDecoration,
 // OpenTypeFeatures, ParagraphBorder, SectionBreak, GlyphUsageTracker.
 
 use normordis_pdf::{
@@ -94,19 +94,19 @@ fn opentype_features_default_all_false() {
 }
 
 #[test]
-fn opentype_features_to_rustybuzz_empty_when_all_false() {
+fn opentype_features_to_shaping_empty_when_all_false() {
     let f = OpenTypeFeatures::default();
-    assert!(f.to_rustybuzz_features().is_empty());
+    assert!(f.to_shaping_features().is_empty());
 }
 
 #[test]
-fn opentype_features_to_rustybuzz_returns_enabled_features() {
+fn opentype_features_to_shaping_returns_enabled_features() {
     let f = OpenTypeFeatures {
         kern: true,
         liga: true,
         ..Default::default()
     };
-    let feats = f.to_rustybuzz_features();
+    let feats = f.to_shaping_features();
     assert_eq!(feats.len(), 2);
 }
 
@@ -120,7 +120,7 @@ fn opentype_features_all_enabled_returns_six() {
         sups: true,
         subs: true,
     };
-    assert_eq!(f.to_rustybuzz_features().len(), 6);
+    assert_eq!(f.to_shaping_features().len(), 6);
 }
 
 #[test]

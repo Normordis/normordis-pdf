@@ -36,7 +36,7 @@ fn simple_ndf() -> normordis_pdf::RenderArchive {
 }
 
 fn now_ts() -> String {
-    chrono::Utc::now().to_rfc3339()
+    time::OffsetDateTime::now_utc().to_string()
 }
 
 // ── 01–05: JCS / RFC 8785 ────────────────────────────────────────────────────

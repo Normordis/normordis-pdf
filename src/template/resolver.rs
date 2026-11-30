@@ -1,7 +1,6 @@
-use chrono::Datelike as _;
-use chrono::Timelike as _;
 use regex::Regex;
 use serde_json::Value;
+use time::{Month, OffsetDateTime};
 
 use super::data::NdtData;
 
@@ -60,7 +59,7 @@ pub struct RuntimeContext {
 
 impl RuntimeContext {
     pub fn new(page_number: u32, total_pages: u32) -> Self {
-        let dt = chrono::Local::now();
+        let dt = OffsetDateTime::now_local().unwrap_or_else(|_| OffsetDateTime::now_utc());
         const MONTHS: [&str; 12] = [
             "Janeiro",
             "Fevereiro",
@@ -75,7 +74,21 @@ impl RuntimeContext {
             "Novembro",
             "Dezembro",
         ];
-        let month_name = MONTHS[(dt.month0()) as usize];
+        let month_index = match dt.month() {
+            Month::January => 0,
+            Month::February => 1,
+            Month::March => 2,
+            Month::April => 3,
+            Month::May => 4,
+            Month::June => 5,
+            Month::July => 6,
+            Month::August => 7,
+            Month::September => 8,
+            Month::October => 9,
+            Month::November => 10,
+            Month::December => 11,
+        };
+        let month_name = MONTHS[month_index];
         let today = format!("{} de {} de {}", dt.day(), month_name, dt.year());
         let now = format!(
             "{:02}/{:02}/{} {:02}:{:02}",

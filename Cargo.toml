@@ -4,7 +4,6 @@ members = [
     "tools/dotx2ndt",
     "tools/ndt-tools",
     "tools/verify-pdf",
-    "tools/spike-krilla",
 ]
 resolver = "2"
 
@@ -27,7 +26,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 uuid = { version = "1", features = ["v4", "fast-rng", "serde"] }
-chrono = { version = "0.4", features = ["clock", "serde"] }
+time = { version = "0.3", features = ["formatting", "local-offset"] }
 tempfile = "3"
 sha2 = "0.10"
 hex = "0.4"
@@ -58,13 +57,13 @@ exclude = [
 crate-type = ["lib", "cdylib"]
 
 [dependencies]
-chrono.workspace = true
+time.workspace = true
 pdf-writer = "0.12"
 subsetter = "0.2"
 flate2 = "1"
-image = { version = "0.25", features = ["png", "jpeg"] }
-rustybuzz = "0.20"
-ttf-parser = "0.25"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+harfrust = "0.16"
+skrifa = "0.42"
 regex = "1"
 thiserror.workspace = true
 serde = { workspace = true }
@@ -72,8 +71,6 @@ serde_json = { version = "1", features = ["preserve_order"] }
 uuid.workspace = true
 hex.workspace = true
 toml = "0.8"
-fontdb = { version = "0.23", optional = true }
-hyphenation = { version = "0.8", features = ["embed_all"], optional = true }
 ureq = { version = "2", optional = true }
 sha2 = "0.10"
 base64 = { workspace = true }
@@ -81,12 +78,10 @@ base64 = { workspace = true }
 [features]
 default = []
 optimal_wrap = []
-system-fonts = ["dep:fontdb"]
-hyphenation = ["dep:hyphenation"]
 tsa = ["dep:ureq"]
 ffi = []
 
 [dev-dependencies]
 tempfile.workspace = true
-lopdf = "0.39"
+lopdf = { version = "0.47", default-features = false, features = ["time"] }
 

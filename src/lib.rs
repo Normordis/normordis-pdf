@@ -10,7 +10,7 @@
 //! - NORMORDIS Document Template format (NDT v2.0.0)
 //! - Named paragraph/table styles with inheritance (equivalent to Word Styles)
 //! - Tab stops (left, right, center, decimal) with leader characters
-//! - TTF/OTF font loading with real glyph metrics (rustybuzz + ttf-parser)
+//! - TTF/OTF font loading with real glyph metrics (HarfRust + Fontations/Skrifa)
 //! - Left, Justify, Center, Right text alignment
 //!
 //! ## Quick Start

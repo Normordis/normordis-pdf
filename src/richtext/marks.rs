@@ -435,12 +435,12 @@ pub struct OpenTypeFeatures {
 }
 
 impl OpenTypeFeatures {
-    /// Converts enabled features to a `rustybuzz::Feature` slice for shaping.
-    pub fn to_rustybuzz_features(&self) -> Vec<rustybuzz::Feature> {
+    /// Converts enabled features to HarfRust shaping features.
+    pub fn to_shaping_features(&self) -> Vec<harfrust::Feature> {
         let mut out = Vec::new();
         let mut add = |tag: [u8; 4]| {
-            out.push(rustybuzz::Feature {
-                tag: ttf_parser::Tag::from_bytes(&tag),
+            out.push(harfrust::Feature {
+                tag: harfrust::Tag::new(&tag),
                 value: 1,
                 start: 0,
                 end: u32::MAX,

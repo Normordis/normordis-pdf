@@ -114,16 +114,6 @@ let mut style = DocumentStyle::default();
 style.font_fallback = FontFallbackChain::new(vec!["Crimson", "LiberationSans"]);
 ```
 
-### System fonts (optional feature)
-
-```toml
-normordis-pdf = { version = "...", features = ["system-fonts"] }
-```
-
-```rust
-#[cfg(feature = "system-fonts")]
-let reg = normordis_pdf::FontRegistry::from_system()?;
-```
 
 ## Implementing a custom element
 

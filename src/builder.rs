@@ -157,12 +157,6 @@ impl DocumentBuilder {
     /// overwritten.  The default family remains `LiberationSans` unless changed
     /// with [`DocumentBuilder::default_font`].
     ///
-    /// Requires the `system-fonts` feature flag.
-    #[cfg(feature = "system-fonts")]
-    pub fn fonts_from_system(mut self) -> crate::Result<Self> {
-        self.fonts.load_system_fonts()?;
-        Ok(self)
-    }
 
     /// Set the default font family for the document.
     ///
