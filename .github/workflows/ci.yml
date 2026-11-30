@@ -6,11 +6,13 @@ on:
   pull_request:
     branches: [main]
 
-
-# O workflow apenas valida conteúdo do repositório; não necessita de escrever
-# no repositório, emitir tokens ou aceder a segredos.
 permissions:
   contents: read
+
+# Validação local equivalente: scripts/bash/ci-local.sh e
+# scripts/powershell/ci-local.ps1. Ao alterar passos deste workflow,
+# atualizar os dois scripts no mesmo commit.
+
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
@@ -104,7 +106,8 @@ jobs:
           key: msrv-cargo-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: msrv-cargo-
 
-      # Só o crate publicado, não o workspace inteiro: tools/spike-krilla é
-      # experimental (depende de krilla) e não faz parte da promessa de MSRV.
+      # Só o crate publicado, não o workspace inteiro: as ferramentas em
+      # tools/ exigem Rust 1.89 (zip/aes) e não fazem parte da promessa de
+      # MSRV. --locked garante que se verifica o Cargo.lock versionado.
       - name: cargo check -p normordis-pdf
-        run: cargo check -p normordis-pdf --all-features
+        run: cargo check -p normordis-pdf --all-features --locked

@@ -113,38 +113,8 @@ fn font_06_liberation_serif_measure_is_positive() {
     assert!(w > 0.0, "LiberationSerif advance must be > 0, got {w}");
 }
 
-// ── Hifenização (07-12) ───────────────────────────────────────────────────────
+// ── Quebra de linha (07-12) ─────────────────────────────────────────────────
 
-// 07. (feature="hyphenation") hyphenate_word retorna pontos não vazios para palavra longa
-#[cfg(feature = "hyphenation")]
-#[test]
-fn hyph_07_hyphenate_long_word_returns_breaks() {
-    let style = DocumentStyle::default();
-    let fonts = FontRegistry::new();
-    let engine = TextLayoutEngine::new(&fonts, &style);
-    let breaks = engine.hyphenate_word("implementação");
-    assert!(
-        !breaks.is_empty(),
-        "PT-PT: 'implementação' must have hyphenation breaks"
-    );
-}
-
-// 08. (feature="hyphenation") palavra demasiado curta (< 5 chars) retorna []
-#[cfg(feature = "hyphenation")]
-#[test]
-fn hyph_08_short_word_returns_no_breaks() {
-    let style = DocumentStyle::default();
-    let fonts = FontRegistry::new();
-    let engine = TextLayoutEngine::new(&fonts, &style);
-    let breaks = engine.hyphenate_word("de");
-    assert!(
-        breaks.is_empty(),
-        "word 'de' (< 5 chars) must return no breaks"
-    );
-}
-
-// 09. (sem feature="hyphenation") hyphenate_word nunca faz panic e retorna []
-#[cfg(not(feature = "hyphenation"))]
 #[test]
 fn hyph_09_without_feature_returns_empty() {
     let style = DocumentStyle::default();
@@ -155,19 +125,6 @@ fn hyph_09_without_feature_returns_empty() {
         breaks.is_empty(),
         "without hyphenation feature must return []"
     );
-}
-
-// 09 with-feature variant (always true when feature is on — just verifies no panic)
-#[cfg(feature = "hyphenation")]
-#[test]
-fn hyph_09_with_feature_no_panic() {
-    let style = DocumentStyle::default();
-    let fonts = FontRegistry::new();
-    let engine = TextLayoutEngine::new(&fonts, &style);
-    // Must not panic for any input
-    let _ = engine.hyphenate_word("a");
-    let _ = engine.hyphenate_word("");
-    let _ = engine.hyphenate_word("responsabilidade");
 }
 
 // 10. Parágrafo com soft hyphen U+00AD não causa panic
@@ -191,23 +148,6 @@ fn hyph_11_long_word_without_hyphenation_no_panic() {
         ))
         .render_to_bytes()
         .expect("long word must not cause panic");
-    assert!(bytes.starts_with(b"%PDF-"));
-}
-
-// 12. (feature="hyphenation") parágrafo com texto longo usa hifenização
-#[cfg(feature = "hyphenation")]
-#[test]
-fn hyph_12_with_feature_long_text_renders_ok() {
-    let bytes = DocumentBuilder::new("hyph test")
-        .push(
-            Paragraph::new(
-                "responsabilidade desenvolvimento implementação funcionalidade \
-             disponibilidade estabelecimento",
-            )
-            .align(normordis_pdf::TextAlign::Justify),
-        )
-        .render_to_bytes()
-        .expect("justified long text must render without error");
     assert!(bytes.starts_with(b"%PDF-"));
 }
 
@@ -978,43 +918,6 @@ fn marks_50_superscript_with_underline_no_panic() {
         .render_to_bytes()
         .expect("superscript+underline must render without panic");
     assert!(bytes.starts_with(b"%PDF-"));
-}
-
-// 51. (feature="hyphenation") greedy layout insere hífen na quebra de linha
-#[cfg(feature = "hyphenation")]
-#[test]
-fn hyph_51_greedy_layout_breaks_long_word_with_hyphen() {
-    let style = DocumentStyle::default();
-    let fonts = FontRegistry::new();
-    let engine = TextLayoutEngine::new(&fonts, &style);
-
-    // Measure the word width first so we can pick a column narrower than the word.
-    let word = "responsabilidade";
-    let word_w = fonts.measure_text_mm(word, "LiberationSans", 11.0, false, false);
-
-    // Column is half the word width — guaranteed to require at least one split.
-    let max_w = word_w / 2.0;
-    let result = engine.layout_plain(
-        &fonts,
-        word,
-        max_w,
-        TextAlign::Left,
-        11.0,
-        AppliedStyle::default(),
-    );
-    // Must produce at least 2 lines (the word was split).
-    assert!(
-        result.lines.len() >= 2,
-        "expected ≥2 lines from hyphenated word (word_w={word_w:.1}mm, col={max_w:.1}mm), got {}",
-        result.lines.len()
-    );
-    // The first segment of the first line must end with '-'.
-    let first_seg = &result.lines[0].segments[0].text;
-    assert!(
-        first_seg.ends_with('-'),
-        "first line segment must end with '-', got {:?}",
-        first_seg
-    );
 }
 
 // 45. NCRTF 2.0.0 com lista ordenada renderiza correctamente

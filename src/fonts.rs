@@ -2,6 +2,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
+use skrifa::raw::TableProvider;
 
 use crate::{NormordisPdfError, Result};
 
@@ -57,7 +58,7 @@ const LIBERATION_MONO_BOLD_ITALIC: &[u8] =
 
 // ── ShapedGlyph ───────────────────────────────────────────────────────────────
 
-/// Single glyph produced by the rustybuzz shaping pipeline.
+/// Single glyph produced by the HarfRust shaping pipeline.
 #[derive(Debug, Clone)]
 pub struct ShapedGlyph {
     pub glyph_id: u16,
@@ -89,9 +90,12 @@ impl FontData {
 
     /// Parse a font from raw bytes (e.g., `include_bytes!`).
     pub fn from_bytes(bytes: Vec<u8>) -> Result<Self> {
-        let face = ttf_parser::Face::parse(&bytes, 0)
+        let face = skrifa::FontRef::new(&bytes)
             .map_err(|e| NormordisPdfError::FontLoadError(e.to_string()))?;
-        let units_per_em = face.units_per_em();
+        let units_per_em = face
+            .head()
+            .map_err(|e| NormordisPdfError::FontLoadError(e.to_string()))?
+            .units_per_em();
         Ok(Self {
             bytes,
             units_per_em,
@@ -100,17 +104,22 @@ impl FontData {
 
     /// Shape `text` with the given OpenType features and return per-glyph metrics.
     ///
-    /// Creates an ephemeral `rustybuzz::Face` per call to avoid lifetime issues.
-    pub fn shape(&self, text: &str, features: &[rustybuzz::Feature]) -> Vec<ShapedGlyph> {
-        let face = match rustybuzz::Face::from_slice(&self.bytes, 0) {
-            Some(f) => f,
+    /// Creates an ephemeral HarfRust font per call to avoid lifetime issues.
+    pub fn shape(&self, text: &str, features: &[harfrust::Feature]) -> Vec<ShapedGlyph> {
+        let font = match harfrust::Font::new(self.bytes.clone(), 0) {
+            Some(font) => font,
             None => return vec![],
         };
-        let mut buffer = rustybuzz::UnicodeBuffer::new();
+        let shaper = harfrust::ShaperFont::new(&font);
+        let mut buffer = harfrust::Buffer::new();
         buffer.push_str(text);
-        let output = rustybuzz::shape(&face, features, buffer);
-        let infos = output.glyph_infos();
-        let positions = output.glyph_positions();
+        buffer.guess_segment_properties();
+        let options = harfrust::ShapeOptions::new().features(features);
+        if harfrust::shape(&shaper, &mut buffer, options).is_err() {
+            return vec![];
+        }
+        let infos = buffer.glyph_infos();
+        let positions = buffer.glyph_positions();
         infos
             .iter()
             .zip(positions.iter())
@@ -634,83 +643,6 @@ impl FontRegistry {
             default_family,
             monospace_family: None,
         })
-    }
-
-    /// Merge all fonts found on the host system into this registry.
-    ///
-    /// Families that are already registered (e.g., the embedded Liberation fonts)
-    /// are kept as-is — system fonts do not overwrite embedded fallbacks.
-    /// Individual fonts that fail to parse are silently skipped.
-    /// Returns the number of **new** families added.
-    ///
-    /// Returns `Ok(0)` — not an error — when no system fonts are found (the
-    /// registry retains whatever was already registered).
-    ///
-    /// Requires the `system-fonts` feature flag.
-    #[cfg(feature = "system-fonts")]
-    pub fn load_system_fonts(&mut self) -> crate::Result<usize> {
-        let mut db = fontdb::Database::new();
-        db.load_system_fonts();
-
-        // Collect faces into a family → [regular, bold, italic, bold_italic] map.
-        let mut map: HashMap<String, [Option<Vec<u8>>; 4]> = HashMap::new();
-        for face in db.faces() {
-            let family = match face.families.first() {
-                Some((f, _)) if !f.is_empty() => f.clone(),
-                _ => continue,
-            };
-            let is_bold = face.weight.0 >= 600;
-            let is_italic = matches!(face.style, fontdb::Style::Italic | fontdb::Style::Oblique);
-            let bytes = match db.with_face_data(face.id, |data, _| data.to_vec()) {
-                Some(b) => b,
-                None => continue,
-            };
-            let slot = map.entry(family).or_insert([None, None, None, None]);
-            let idx = match (is_bold, is_italic) {
-                (false, false) => 0,
-                (true, false) => 1,
-                (false, true) => 2,
-                (true, true) => 3,
-            };
-            if slot[idx].is_none() {
-                slot[idx] = Some(bytes);
-            }
-        }
-
-        let mut count = 0usize;
-        for (name, [regular, bold, italic, bold_italic]) in map {
-            // Never overwrite already-registered families (embedded fonts take priority).
-            if self.families.contains_key(&name) {
-                continue;
-            }
-            if let Some(reg_bytes) = regular {
-                // Individual parse errors are silently skipped — one bad font file
-                // should not prevent the rest of the system fonts from loading.
-                if let Ok(fam) =
-                    FontVariants::from_bytes(name.clone(), reg_bytes, bold, italic, bold_italic)
-                {
-                    self.families.insert(name, fam);
-                    count += 1;
-                }
-            }
-        }
-
-        Ok(count)
-    }
-
-    /// Create a registry pre-loaded with embedded Liberation fonts and all
-    /// fonts found on the host system.
-    ///
-    /// The embedded Liberation fonts (Sans, Serif, Mono) act as reliable fallbacks
-    /// and are never overwritten by system fonts.  The default family remains
-    /// `LiberationSans`.
-    ///
-    /// Requires the `system-fonts` feature flag.
-    #[cfg(feature = "system-fonts")]
-    pub fn from_system() -> crate::Result<FontRegistry> {
-        let mut registry = FontRegistry::default(); // Liberation fonts + Word aliases
-        registry.load_system_fonts()?; // merge system fonts on top
-        Ok(registry)
     }
 }
 

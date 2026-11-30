@@ -804,23 +804,6 @@ A cadeia é serializável/desserializável (Serde) e pode ser definida num templ
 }
 ```
 
-### Fontes do sistema (`feature = "system-fonts"`)
-
-Com a feature `system-fonts` activa, é possível descobrir fontes instaladas no sistema operativo. **Não recomendado para produção** (resultados dependem do SO):
-
-```toml
-# Cargo.toml
-normordis-pdf = { version = "...", features = ["system-fonts"] }
-```
-
-```rust
-#[cfg(feature = "system-fonts")]
-{
-    let reg = FontRegistry::from_system()?;
-    // "Calibri", "Segoe UI", etc. ficam disponíveis se instaladas
-}
-```
-
 ---
 
 ## 8. Tratamento de erros

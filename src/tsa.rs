@@ -6,6 +6,7 @@
 //! # Typical flow
 //!
 //! ```rust,no_run
+//! fn main() -> Result<(), normordis_pdf::NormordisPdfError> {
 //! # #[cfg(feature = "tsa")]
 //! # {
 //! use normordis_pdf::{DocumentBuilder, SignatureConfig};
@@ -19,8 +20,9 @@
 //! let pkcs7_der: Vec<u8> = vec![];
 //! let pkcs7_with_tst = timestamp_pkcs7(&pkcs7_der, "http://tsa.example.com/tsa")?;
 //! let signed_pdf = prepared.embed_signature(&pkcs7_with_tst)?;
-//! # Ok::<(), normordis_pdf::NormordisPdfError>(())
 //! # }
+//! # Ok(())
+//! }
 //! ```
 
 use crate::{NormordisPdfError, Result};

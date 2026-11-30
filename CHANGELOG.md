@@ -6,6 +6,67 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- `scripts/bash/ci-local.sh` e `scripts/powershell/ci-local.ps1` reproduzem
+  localmente as validações dos workflows CI e veraPDF antes do push,
+  incluindo a verificação de que as referências das actions existem e de
+  que o job MSRV usa o `rust-version` do `Cargo.toml`. A opção
+  `--install-hook`/`-InstallHook` instala um hook Git `pre-push` local.
+  Decisão do responsável: script que repete os passos dos workflows com
+  `actionlint` opcional, em vez de executar os workflows com `act`.
+
+### Fixed
+
+- Corrigidos os workflows CI: lint válido, verificação de features sem
+  erro de opção e veraPDF volta a executar o spike Krilla através do seu
+  manifest independente. A validação PDF/A-4f permanece ativa; os avisos
+  do Clippy também foram resolvidos.
+- Os workflows CI e veraPDF voltam a instalar a toolchain com
+  `dtolnay/rust-toolchain@stable`; a referência `@1.100.1` não existe
+  nessa action e fazia falhar todos os jobs no arranque. O job MSRV volta
+  a usar Rust 1.88, alinhado com o `rust-version` do `Cargo.toml`, e
+  verifica o crate publicado com `--locked`.
+
+### Security
+
+- `uuid` fica limitado à série compatível com Rust 1.88.
+- A feature opcional `system-fonts` foi removida, juntamente com `fontdb`,
+  eliminando a última dependência transitiva de `ttf-parser`.
+- Migração do shaping para `harfrust` e das métricas/fontes para `skrifa`,
+  removendo `rustybuzz` e `ttf-parser` e as respetivas exclusões
+  RUSTSEC-2026-0206 e RUSTSEC-2026-0192.
+- A feature opcional `hyphenation` foi removida por não existir substituto
+  mantido sem `bincode`; RUSTSEC-2025-0141 deixou de estar excluído.
+- A dependência `image` passou a desativar features por omissão e a
+  carregar apenas PNG/JPEG, removendo `paste` e os caminhos não usados
+  `exr/pulp` e `ravif/rav1e`; RUSTSEC-2024-0436 deixou de estar excluído.
+- `chrono` 0.4.45 foi substituído por `time` 0.3 em código direto e
+  `lopdf` passou a usar a sua feature `time`, eliminando o aviso
+  RUSTSEC-2026-0543 de crate sem manutenção.
+- `url` 2.5.8 → 2.5.9, corrigindo RUSTSEC-2026-0592 (*stack overflow*
+  em `Url::origin()` para URLs `blob:` profundamente encadeadas).
+- `lopdf` 0.39 → 0.45 (dev-dependency do crate e dependência de
+  `tools/ndt-tools`): corrige RUSTSEC-2026-0187, *stack overflow* ao
+  carregar PDFs com objetos profundamente aninhados. Afetava
+  `ndt-tools pdf-inspect` com PDFs de origem externa; sem alterações de
+  código.
+- `zip` 2 → 9 em `tools/dotx2ndt`: elimina RUSTSEC-2026-0367, -0368 e
+  -0369. Não eram exploráveis — o extrator só lê entradas para memória e
+  não usa `extract()`. `ZipFile::name()` passou a devolver `Result`;
+  entradas com nome ilegível são ignoradas, tal como já acontecia às
+  entradas que não se conseguem abrir.
+### Decisão
+
+- **Exclusões do `cargo audit` em `.cargo/audit.toml`** (decisão do
+  responsável, 2026-10-30, sobre proposta do agente): aceitar os avisos
+  *unmaintained* de `bincode`, `paste`, `rustybuzz` e `ttf-parser` até
+  serem encontradas alternativas. Só cobre avisos de manutenção, não
+  vulnerabilidades. Alternativa apresentada e não escolhida: manter os
+  avisos visíveis em cada execução.
+
 ## [3.0.1] — 2026-09-08
 
 Release essencialmente de documentação e metadados, motivada por uma

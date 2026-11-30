@@ -287,7 +287,7 @@ fn paragraph_hanging_indent_renders_without_panic() {
         .expect("Paragraph com hanging indent deve renderizar");
 }
 
-// ── Glyph metrics (rustybuzz) ─────────────────────────────────────────────────
+// ── Glyph metrics (HarfRust) ─────────────────────────────────────────────────
 
 #[test]
 fn glyph_metrics_av_aa_positive() {

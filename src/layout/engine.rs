@@ -91,7 +91,7 @@ pub struct LayoutResult {
 
 /// Breaks `TextRun` sequences into `LineBox`es that fit within a given width.
 ///
-/// Uses real glyph-advance metrics from `FontRegistry` (rustybuzz + ttf-parser).
+/// Uses real glyph-advance metrics from `FontRegistry` (HarfRust + Skrifa).
 pub struct TextLayoutEngine {
     default_family: String,
     line_height: f64,
@@ -458,8 +458,7 @@ impl TextLayoutEngine {
                         word_widths.push(w);
                     } else {
                         // Word doesn't fit. Try hyphenation before forcing a line break.
-                        // `hyphenate_word` returns [] when the `hyphenation` feature is off,
-                        // so the find_map immediately yields None and there is no overhead.
+                        // A hifenização foi removida da API para eliminar a cadeia insegura.
                         let available = max_width_mm - x_cursor - gap;
                         let hyphen_split: Option<(String, String)> = {
                             let breaks = self.hyphenate_word(&word);
@@ -612,30 +611,12 @@ impl TextLayoutEngine {
         }
     }
 
-    /// Returns hyphenation break points (byte indices) for a word.
+    /// Returns line-break hints for a word.
     ///
-    /// Requires the `hyphenation` feature. Returns an empty `Vec` when the
-    /// feature is disabled or the word has fewer than 5 characters.
+    /// Retorna sempre um vetor vazio após a remoção da feature opcional.
     pub fn hyphenate_word(&self, word: &str) -> Vec<usize> {
-        #[cfg(feature = "hyphenation")]
-        {
-            use hyphenation::{Hyphenator, Language, Load};
-            if word.chars().count() < 5 {
-                return vec![];
-            }
-            static HYPHENATOR: std::sync::OnceLock<hyphenation::Standard> =
-                std::sync::OnceLock::new();
-            let h = HYPHENATOR.get_or_init(|| {
-                hyphenation::Standard::from_embedded(Language::Portuguese)
-                    .expect("Portuguese hyphenation dictionary is embedded")
-            });
-            h.hyphenate(word).breaks.to_vec()
-        }
-        #[cfg(not(feature = "hyphenation"))]
-        {
-            let _ = word;
-            vec![]
-        }
+        let _ = word;
+        vec![]
     }
 
     /// Knuth-Plass paragraph layout (feature `optimal_wrap` required).
