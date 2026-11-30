@@ -14,6 +14,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
   erro de opção e veraPDF volta a executar o spike Krilla através do seu
   manifest independente. A validação PDF/A-4f permanece ativa; os avisos
   do Clippy também foram resolvidos.
+- Os workflows CI e veraPDF voltam a instalar a toolchain com
+  `dtolnay/rust-toolchain@stable`; a referência `@1.100.1` não existe
+  nessa action e fazia falhar todos os jobs no arranque. O job MSRV volta
+  a usar Rust 1.88, alinhado com o `rust-version` do `Cargo.toml`, e
+  verifica o crate publicado com `--locked`.
 
 ### Security
 
