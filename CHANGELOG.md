@@ -8,6 +8,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/bash/ci-local.sh` e `scripts/powershell/ci-local.ps1` reproduzem
+  localmente as validações dos workflows CI e veraPDF antes do push,
+  incluindo a verificação de que as referências das actions existem e de
+  que o job MSRV usa o `rust-version` do `Cargo.toml`. A opção
+  `--install-hook`/`-InstallHook` instala um hook Git `pre-push` local.
+  Decisão do responsável: script que repete os passos dos workflows com
+  `actionlint` opcional, em vez de executar os workflows com `act`.
+
 ### Fixed
 
 - Corrigidos os workflows CI: lint válido, verificação de features sem

@@ -15,6 +15,10 @@ on:
 # no repositório, emitir tokens ou aceder a segredos.
 permissions:
   contents: read
+
+# Validação local equivalente: scripts/bash/ci-local.sh e
+# scripts/powershell/ci-local.ps1. Ao alterar passos deste workflow,
+# atualizar os dois scripts no mesmo commit.
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1

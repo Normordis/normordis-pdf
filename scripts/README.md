@@ -43,6 +43,54 @@ sistema onde o comando corre.
   -OutDir 'dist\windows-x86_64'
 ```
 
+## Validação local antes do push
+
+`bash/ci-local.sh` e `powershell/ci-local.ps1` reproduzem localmente as
+validações de `.github/workflows/ci.yml` e `verapdf.yml`:
+
+1. referências das actions (`uses: dono/repo@ref`) existem no GitHub;
+2. o job MSRV instala o `rust-version` declarado no `Cargo.toml`;
+3. `actionlint`, se estiver instalado (saltado caso contrário);
+4. `cargo fmt --check` e `cargo clippy -D warnings`;
+5. `cargo test --workspace`;
+6. MSRV: `cargo +<rust-version> check -p normordis-pdf --all-features --locked`,
+   saltado se a toolchain não estiver instalada;
+7. `cargo publish --dry-run` (com `--allow-dirty` se houver alterações);
+8. veraPDF: exemplos 12 e 13 e spike krilla validados com `verify-pdf`,
+   saltado se o veraPDF não for encontrado.
+
+Todos os passos correm mesmo após uma falha; o resumo final indica o estado
+de cada um. Sai com código 1 se algum falhou; passos saltados não contam.
+
+```bash
+bash scripts/bash/ci-local.sh                 # tudo
+bash scripts/bash/ci-local.sh --fast          # sem publish nem veraPDF
+bash scripts/bash/ci-local.sh --dry-run       # mostra os passos sem executar
+bash scripts/bash/ci-local.sh --verapdf ~/verapdf/verapdf
+bash scripts/bash/ci-local.sh --install-hook  # hook pre-push que corre --fast
+```
+
+```powershell
+.\scripts\powershell\ci-local.ps1 -Fast
+.\scripts\powershell\ci-local.ps1 -InstallHook
+```
+
+O hook pre-push é instalado em `.git/hooks/` (não versionado) e não substitui
+um hook existente. Valida o working tree, não exatamente os commits enviados:
+alterações por commitar entram na validação. Para enviar sem validar:
+`git push --no-verify`.
+
+Limitações:
+
+- os comandos repetem os dos workflows; ao alterar um workflow, atualizar os
+  dois scripts no mesmo commit;
+- não reproduz o job Windows do CI a partir de Linux, nem o ambiente exato
+  dos runners; a verificação final continua a ser a do CI;
+- em Windows, o passo do spike krilla (PDF/A-4f) é saltado, porque o spike
+  escreve sempre em `/tmp`;
+- `--offline`/`-Offline` salta a verificação das referências das actions,
+  que precisa de rede.
+
 ## Nota sobre `target/`
 
 `target/` é um artefacto local da máquina onde ocorre a compilação, nunca parte
