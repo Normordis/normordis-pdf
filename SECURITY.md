@@ -13,6 +13,18 @@ GitHub e inclua:
 - a versão do crate e o ficheiro ou função afetados; e
 - uma forma segura de contacto para acompanhamento.
 
+## Versões suportadas e estado de manutenção
+
+A partir da 4.0.0, esta crate é mantida **apenas com atualizações de
+segurança**: não recebe funcionalidades novas. A evolução prevista
+(`normordis-formats` como referência exclusiva) será feita num projeto novo.
+Ver ADR-007 em `docs/architecture/DECISIONS.md`.
+
+| Versão | Correções de segurança |
+|---|---|
+| 4.x (a mais recente) | sim |
+| < 4.0 | não — atualizar para a 4.x |
+
 ## Âmbito
 
 `normordis-pdf` gera PDF a partir de conteúdo estruturado. São especialmente

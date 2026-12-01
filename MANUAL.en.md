@@ -7,7 +7,7 @@ This repository is bilingual. The authoritative programming reference is `MANUAL
 ```toml
 # Cargo.toml
 [dependencies]
-normordis-pdf = "3.0.1"
+normordis-pdf = "4.0.0"
 ```
 
 ```rust

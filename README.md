@@ -46,11 +46,11 @@ Uma exigência de desenho: quando dois requisitos são mutuamente exclusivos (ex
 
 ### Início rápido
 
-> **Nota:** os elementos `Flow`/`Fixed Box` abaixo (`Section`, `Paragraph`, …) já produzem documentos completos. O motor de templates **NDT** é uma via *separada* (`push_ndt`) e ainda não renderiza layout posicionado — ver "Formatos NORMORDIS" mais abaixo.
+> **Nota:** os elementos `Flow`/`Fixed Box` abaixo (`Section`, `Paragraph`, …) já produzem documentos completos. O motor de templates **NDT** é uma via *separada* (`push_ndt`) e não renderiza layout posicionado — ver "Formatos NORMORDIS" mais abaixo.
 
 ```toml
 [dependencies]
-normordis-pdf = "3.0.1"
+normordis-pdf = "4.0.0"
 ```
 
 ```rust
@@ -110,10 +110,12 @@ Com a feature `tsa`, `timestamp_pkcs7` acrescenta um carimbo temporal RFC 3161 a
 As especificações normativas vivem em [`normordis-formats`](https://github.com/Normordis/normordis-formats): [NDF 1.0.0](https://github.com/Normordis/normordis-formats/blob/main/specs/ndf/SPEC.md) (instância documental), [NDT 2.0.0](https://github.com/Normordis/normordis-formats/blob/main/specs/ndt/SPEC.md) (template de apresentação) e [NCRTF 2.0.0](https://github.com/Normordis/normordis-formats/blob/main/specs/ncrtf/SPEC.md) (texto rico canónico).
 
 - **NCRTF** — `DocumentBuilder::push_ncrtf(json)` converte um documento NCRTF 2.0.0 em elementos. Blocos: `paragraph`, `heading`, `list` (bullet / ordered / checklist), `blockquote`, `table`, `image`. Marcas: `bold`, `italic`, `underline`, `strikethrough`, `superscript`, `subscript`, `code`.
-- **NDT** — `DocumentBuilder::push_ndt(template, data)` faz *parsing* e validação de templates NDT 2.0.0. **O renderizador de layout posicionado ainda não está implementado**: `push_ndt` devolve erro com qualquer template válido. É trabalho em curso, não um defeito escondido — o exemplo `03_ndt_template` falha por desenho até o renderizador existir.
+- **NDT** — `DocumentBuilder::push_ndt(template, data)` faz *parsing* e validação de templates NDT 2.0.0. **O renderizador de layout posicionado não está implementado e não será implementado nesta crate** (ver "Estado de manutenção" abaixo): `push_ndt` devolve erro com qualquer template válido. É uma limitação declarada, não um defeito escondido — o exemplo `03_ndt_template` falha por desenho.
 - **Arquivo de renderização** (`RenderArchive`, `compile_ndt`, `verify_archive`, `ArchiveRegistry`) — formato interno da crate, com JSON canónico, hashes e trilho de auditoria. Não confundir com o NDF da especificação.
 
-A 3.0.0 é a última versão em que a crate define os formatos por si própria. A partir da 4.0.0, `normordis-formats` é a referência exclusiva e a crate valida contra os schemas normativos aí publicados — ver `docs/architecture/`.
+#### Estado de manutenção
+
+A partir da 4.0.0 esta crate está **em manutenção apenas para correções de segurança**: não recebe funcionalidades novas, incluindo o renderizador NDT. A migração prevista para `normordis-formats` como referência exclusiva será feita num **projeto novo**, não numa versão futura desta crate. Os formatos continuam definidos pela própria crate, como até à 3.x. Ver [ADR-007](docs/architecture/DECISIONS.md) e [SECURITY.md](SECURITY.md).
 
 ### Elementos
 
@@ -173,7 +175,7 @@ cargo run --example <nome> -p normordis-pdf
 |---|---|
 | `01_basic_document` | documento Flow com títulos, parágrafos, tabela, lista |
 | `02_ncrtf_document` | documento construído a partir de NCRTF 2.0.0 |
-| `03_ndt_template` | template NDT 2.0.0 + dados — **falha por desenho até o renderizador existir** |
+| `03_ndt_template` | template NDT 2.0.0 + dados — **falha por desenho (renderizador NDT não implementado)** |
 | `04_mixed_layout` | Flow + Fixed Box (ofício) |
 | `05_fidelity` | cabeçalho/rodapé por secção, marca de água, campos de runtime |
 | `06_advanced_layout` | indentação, `col_span`, tabelas multipágina |
@@ -190,7 +192,7 @@ cargo run --example <nome> -p normordis-pdf
 ### Constantes de versão
 
 ```rust
-normordis_pdf::VERSION          // "3.0.1" — versão da crate
+normordis_pdf::VERSION          // "4.0.0" — versão da crate
 normordis_pdf::NDT_VERSION      // "2.0.0" — NDT suportado
 normordis_pdf::NCRTF_VERSION    // "2.0.0" — NCRTF suportado
 normordis_pdf::ARCHIVE_VERSION  // formato do arquivo de renderização
@@ -227,11 +229,11 @@ A design rule: when two requirements are mutually exclusive (e.g. PDF/A-1b with 
 
 ### Quick start
 
-> **Note:** the `Flow`/`Fixed Box` elements below (`Section`, `Paragraph`, …) already produce complete documents. The **NDT** template engine is a *separate* path (`push_ndt`) and does not render positioned layout yet — see "NORMORDIS formats" below.
+> **Note:** the `Flow`/`Fixed Box` elements below (`Section`, `Paragraph`, …) already produce complete documents. The **NDT** template engine is a *separate* path (`push_ndt`) and does not render positioned layout — see "NORMORDIS formats" below.
 
 ```toml
 [dependencies]
-normordis-pdf = "3.0.1"
+normordis-pdf = "4.0.0"
 ```
 
 ```rust
@@ -291,10 +293,12 @@ With the `tsa` feature, `timestamp_pkcs7` adds an RFC 3161 timestamp to the PKCS
 The normative specifications live in [`normordis-formats`](https://github.com/Normordis/normordis-formats): [NDF 1.0.0](https://github.com/Normordis/normordis-formats/blob/main/specs/ndf/SPEC.md) (document instance), [NDT 2.0.0](https://github.com/Normordis/normordis-formats/blob/main/specs/ndt/SPEC.md) (presentation template) and [NCRTF 2.0.0](https://github.com/Normordis/normordis-formats/blob/main/specs/ncrtf/SPEC.md) (canonical rich text).
 
 - **NCRTF** — `DocumentBuilder::push_ncrtf(json)` converts an NCRTF 2.0.0 document into elements. Blocks: `paragraph`, `heading`, `list` (bullet / ordered / checklist), `blockquote`, `table`, `image`. Marks: `bold`, `italic`, `underline`, `strikethrough`, `superscript`, `subscript`, `code`.
-- **NDT** — `DocumentBuilder::push_ndt(template, data)` parses and validates NDT 2.0.0 templates. **The positioned-layout renderer is not implemented yet**: `push_ndt` returns an error for any valid template. This is work in progress, not a hidden defect — example `03_ndt_template` fails by design until the renderer exists.
+- **NDT** — `DocumentBuilder::push_ndt(template, data)` parses and validates NDT 2.0.0 templates. **The positioned-layout renderer is not implemented and will not be implemented in this crate** (see "Maintenance status" below): `push_ndt` returns an error for any valid template. This is a declared limitation, not a hidden defect — example `03_ndt_template` fails by design.
 - **Render archive** (`RenderArchive`, `compile_ndt`, `verify_archive`, `ArchiveRegistry`) — the crate's internal archive format, with canonical JSON, hashes and an audit trail. Not to be confused with the NDF of the specification.
 
-3.0.0 is the last version in which the crate defines the formats by itself. From 4.0.0 on, `normordis-formats` is the exclusive reference and the crate validates against the normative schemas published there — see `docs/architecture/`.
+#### Maintenance status
+
+From 4.0.0 on this crate is **maintained for security fixes only**: it receives no new features, including the NDT renderer. The planned migration to `normordis-formats` as the exclusive reference will be done in a **new project**, not in a future version of this crate. Formats remain defined by the crate itself, as up to 3.x. See [ADR-007](docs/architecture/DECISIONS.md) and [SECURITY.md](SECURITY.md).
 
 ### Elements
 
@@ -354,7 +358,7 @@ cargo run --example <name> -p normordis-pdf
 |---|---|
 | `01_basic_document` | Flow document with headings, paragraphs, table, list |
 | `02_ncrtf_document` | document built from NCRTF 2.0.0 |
-| `03_ndt_template` | NDT 2.0.0 template + data — **fails by design until the renderer exists** |
+| `03_ndt_template` | NDT 2.0.0 template + data — **fails by design (NDT renderer not implemented)** |
 | `04_mixed_layout` | Flow + Fixed Box (office letter) |
 | `05_fidelity` | sectioned header/footer, watermark, runtime fields |
 | `06_advanced_layout` | indentation, `col_span`, multi-page tables |
@@ -371,7 +375,7 @@ cargo run --example <name> -p normordis-pdf
 ### Version constants
 
 ```rust
-normordis_pdf::VERSION          // "3.0.1" — crate version
+normordis_pdf::VERSION          // "4.0.0" — crate version
 normordis_pdf::NDT_VERSION      // "2.0.0" — supported NDT
 normordis_pdf::NCRTF_VERSION    // "2.0.0" — supported NCRTF
 normordis_pdf::ARCHIVE_VERSION  // render-archive format
