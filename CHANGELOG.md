@@ -8,6 +8,43 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
 
 ## [Unreleased]
 
+---
+
+## [4.0.0] — 2026-12-01
+
+Versão maior por remoção de API pública (ver «Removed — BREAKING»),
+motivada pela eliminação de dependências sem manutenção ou com avisos de
+segurança. A partir desta versão a crate é **mantida apenas com
+atualizações de segurança**; a migração para `normordis-formats` como
+referência exclusiva será feita num projeto novo (ADR-007, que substitui o
+ADR-003).
+
+### Removed — BREAKING
+
+- Feature `system-fonts` e as funções públicas que só existiam com ela:
+  `DocumentBuilder::fonts_from_system`, `FontRegistry::load_system_fonts`
+  e `FontRegistry::from_system`. Migração: registar as fontes
+  explicitamente (`font_from_*`); as fontes Liberation embutidas continuam
+  disponíveis.
+- Feature `hyphenation`. Sem ela, a hifenização não está disponível
+  (`hyphenate_word` devolve sempre uma lista vazia) e as palavras longas
+  continuam a ser quebradas sem pânico.
+- Quem declarar `features = ["system-fonts"]` ou `["hyphenation"]` recebe
+  um erro do Cargo ao resolver dependências; retirar a feature da
+  declaração.
+
+### Changed
+
+- **Estado de manutenção:** só atualizações de segurança a partir da
+  4.0.0; sem funcionalidades novas. O renderizador NDT de layout
+  posicionado não será implementado nesta crate: `push_ndt` continua a
+  fazer apenas *parsing* e validação. Decisão do responsável — ADR-007.
+- `SECURITY.md` passa a indicar as versões suportadas: só a 4.x recebe
+  correções de segurança.
+- ADR-003 (`normordis-formats` como referência exclusiva a partir da
+  4.0.0) passa a `substituída por ADR-007`; os formatos continuam
+  definidos pela própria crate.
+
 ### Added
 
 - Convenção de proveniência de IA normalizada (autoria Git exclusivamente
@@ -66,6 +103,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
   não usa `extract()`. `ZipFile::name()` passou a devolver `Result`;
   entradas com nome ilegível são ignoradas, tal como já acontecia às
   entradas que não se conseguem abrir.
+
 ### Decisão
 
 - **Exclusões do `cargo audit` em `.cargo/audit.toml`** (decisão do
@@ -74,6 +112,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versions fo
   serem encontradas alternativas. Só cobre avisos de manutenção, não
   vulnerabilidades. Alternativa apresentada e não escolhida: manter os
   avisos visíveis em cada execução.
+  **Substituída nesta versão:** as migrações acima eliminaram essas
+  dependências e `.cargo/audit.toml` ficou sem exclusões (`ignore = []`);
+  `cargo audit` não reporta avisos.
 
 ## [3.0.1] — 2026-09-08
 

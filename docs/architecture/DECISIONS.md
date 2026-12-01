@@ -70,7 +70,7 @@ Versão 3.0.0 com quebra de API pública. Compatibilidade de leitura mantida.
 ## ADR-003 — normordis-formats como referência exclusiva a partir da 4.0.0
 
 - **Data:** 2026-09-04
-- **Estado:** aceite
+- **Estado:** substituída por ADR-007
 - **Decisão de:** Carlos Canuto Costa
 - **Proposta por:** responsável
 - **Origem:** CHANGELOG 3.0.0; README, secção "Formatos NORMORDIS"
@@ -264,3 +264,60 @@ valor certo do que remover a validação.
 Descer o MSRV abaixo de 1.88 fica como trabalho futuro, condicional a
 reescrever os let-chains listados acima e a confirmar que as
 dependências transitivas também o permitem nessa altura.
+
+---
+
+## ADR-007 — 4.0.0 por quebra de API; migração para normordis-formats num projeto novo; crate só em manutenção de segurança
+
+- **Data:** 2026-12-01
+- **Estado:** aceite
+- **Decisão de:** Carlos Canuto Costa
+- **Proposta por:** agente (Claude Opus 5.5, Claude Code) quanto ao número
+  de versão; responsável quanto ao destino da migração e ao estado de
+  manutenção
+- **Origem:** pedido do responsável para publicar uma 3.0.2; substitui o
+  ADR-003
+
+### Contexto
+O PR #11 (correção dos avisos do `cargo audit`) removeu as features
+`system-fonts` e `hyphenation` e as funções públicas
+`DocumentBuilder::fonts_from_system`, `FontRegistry::load_system_fonts` e
+`FontRegistry::from_system`, presentes na 3.0.1 publicada no crates.io.
+Remover API pública é uma alteração incompatível: segundo SemVer, exige uma
+versão maior. O ADR-003 reservava a 4.0.0 para a migração em que
+`normordis-formats` passaria a ser a referência exclusiva.
+
+### Decisão
+1. A próxima versão é a **4.0.0**, e não a 3.0.2 pedida inicialmente,
+   para que quem dependa de `normordis-pdf = "3"` não receba a quebra por
+   atualização automática. Proposta pelo agente; aceite pelo responsável.
+2. A migração para `normordis-formats` como referência exclusiva **será
+   feita num projeto novo**, não numa versão futura desta crate. Decisão
+   do responsável.
+3. A partir da 4.0.0, esta crate é **mantida apenas com atualizações de
+   segurança**. Não recebe funcionalidades novas; em particular, o
+   renderizador NDT de layout posicionado não será implementado aqui.
+   Decisão do responsável.
+4. O responsável abandona a ideia do renderizador NDT de layout
+   posicionado. Como direção a avaliar fora desta crate, pretende usar o
+   formato aberto e consolidado ODF (OpenDocument). Não há ainda decisão
+   de adoção; esta entrada só regista o abandono do NDT posicionado.
+
+### Alternativas rejeitadas
+- **3.0.2 com camadas de compatibilidade** (features vazias e as três
+  funções de volta como `#[deprecated]`, a devolver erro): mantinha a
+  compilação, mas acrescentava código de produção novo e escondia uma
+  mudança de comportamento numa versão de correção.
+- **3.0.2 sem compatibilidade**, como exceção declarada a SemVer: quem use
+  as features removidas veria o build falhar numa atualização de correção.
+- **4.0.0 com a migração adiada para a 5.0.0 desta crate**: substituída
+  pela decisão 2 do responsável.
+
+### Consequências
+- O ADR-003 passa ao estado `substituída`. Os formatos continuam definidos
+  pela própria crate, como até à 3.x.
+- `README.md` e `SECURITY.md` declaram o estado de manutenção e as versões
+  suportadas. O renderizador NDT fica documentado como limitação
+  permanente desta crate.
+- O `CHANGELOG.md` da 4.0.0 regista as remoções numa secção
+  «Removed — BREAKING».
